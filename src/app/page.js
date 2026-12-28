@@ -31,7 +31,7 @@ export default function Home() {
   const [uploading, setUploading] = useState(false);
   const [IP, setIP] = useState('');
   const [Total, setTotal] = useState('?');
-  const [selectedOption, setSelectedOption] = useState('tgchannel'); // 初始选择第一个选项
+  const [selectedOption, setSelectedOption] = useState('r2'); // 初始选择第一个选项
   const [isAuthapi, setisAuthapi] = useState(false); // 初始选择第一个选项
   const [Loginuser, setLoginuser] = useState(''); // 初始选择第一个选项
   const [boxType, setBoxtype] = useState("img");
@@ -95,7 +95,7 @@ export default function Home() {
 
       } else {
         setisAuthapi(false)
-        setSelectedOption("58img")
+        setSelectedOption("r2")
       }
 
 
@@ -485,7 +485,12 @@ export default function Home() {
   return (
     <main className=" overflow-auto h-full flex w-full min-h-screen flex-col items-center justify-between">
       <header className="fixed top-0 h-[50px] left-0 w-full border-b bg-white flex z-50 justify-center items-center">
-        <nav className="flex justify-between items-center w-full max-w-4xl px-4">图床</nav>
+        <nav className="flex justify-between items-center w-full max-w-4xl px-4">
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="澄曜图床" className="h-7 w-7 object-contain" />
+            <span>澄曜图床</span>
+          </div>
+        </nav>
         {renderButton()}
       </header>
       <div className="mt-[60px] w-9/10 sm:w-9/10 md:w-9/10 lg:w-9/10 xl:w-3/5 2xl:w-2/3">
@@ -508,7 +513,6 @@ export default function Home() {
               <option value="tgchannel">TG_Channel</option>
               <option value="r2">R2</option>
               {/* <option value="vviptuangou">vviptuangou</option> */}
-              <option value="58img">58img</option>
               {/* <option value="tencent">tencent</option> */}
 
             </select>
