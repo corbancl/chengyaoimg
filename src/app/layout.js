@@ -12,7 +12,7 @@ export const metadata = {
   title: "澄曜图床 - 免费图片上传, 专业图片外链, 免费公共图床",
   description: "澄曜图床",
   icons: {
-    icon: "/logo.png",
+    icon: { url: "/logo.png", type: "image/png" },
   },
 };
 
