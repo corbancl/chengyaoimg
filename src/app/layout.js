@@ -9,8 +9,11 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "澄曜图床",
+  title: "澄曜图床 - 免费图片上传, 专业图片外链, 免费公共图床",
   description: "澄曜图床",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 
