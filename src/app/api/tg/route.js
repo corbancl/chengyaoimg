@@ -186,10 +186,11 @@ async function getRating(env, url) {
 async function sendBark(env, { title, body }) {
   if (!env.BARK_KEY) return;
   try {
-    await fetch('https://api.day.app/' + env.BARK_KEY + '/push', {
+    await fetch('https://api.day.app/push', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        device_key: env.BARK_KEY,
         title: title,
         body: body,
         group: '澄曜图床',
