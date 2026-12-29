@@ -240,6 +240,10 @@ export default function Home() {
 
       setUploadedFilesNum(uploadedFilesNum + successCount);
       toast.success(`已成功上传 ${successCount} 张图片`);
+      // 上传成功后立即刷新"本站已托管"总数，实现实时显示
+      if (successCount > 0) {
+        getTotal();
+      }
 
     } catch (error) {
       console.error('上传过程中出现错误:', error);
