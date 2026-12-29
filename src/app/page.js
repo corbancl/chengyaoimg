@@ -171,6 +171,8 @@ export default function Home() {
 
     const formFieldName = selectedOption === "tencent" ? "media" : "file";
     let successCount = 0;
+    let imgSuccess = 0;
+    let videoSuccess = 0;
 
     try {
       for (const file of filesToUpload) {
@@ -201,6 +203,11 @@ export default function Home() {
             setUploadedImages((prevImages) => [...prevImages, file]);
             setSelectedFiles((prevFiles) => prevFiles.filter(f => f !== file));
             successCount++;
+            if (file.mediaType === 'video' || file.type.startsWith('video/')) {
+              videoSuccess++;
+            } else {
+              imgSuccess++;
+            }
           } else {
             // 尝试从响应中提取错误信息
             let errorMsg;
@@ -243,6 +250,15 @@ export default function Home() {
       // 上传成功后立即刷新"本站已托管"总数，实现实时显示
       if (successCount > 0) {
         getTotal();
+        // 一次上传合并成一条 Bark 通知（图片/视频分别计数，不含文件名）
+        if (selectedOption === 'tgchannel' || selectedOption === 'r2' || selectedOption === 'tg') {
+          const interfaceName = selectedOption === 'tgchannel' ? 'TG_Channel' : selectedOption === 'r2' ? 'R2' : 'TG';
+          fetch('/api/bark', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imgCount: imgSuccess, videoCount: videoSuccess, interfaceName })
+          }).catch(() => {});
+        }
       }
 
     } catch (error) {

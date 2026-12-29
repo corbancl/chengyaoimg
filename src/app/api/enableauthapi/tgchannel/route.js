@@ -79,22 +79,6 @@ export async function POST(request) {
 			"mediaType": fileData.mime_type && fileData.mime_type.startsWith('video/') ? 'video' : 'image'
 		}
 
-		// Bark 通知（fire-and-forget，不阻塞上传响应）
-		try {
-			const fileObj = formData.get('file');
-			let totalText = '?';
-			try {
-				if (env.IMG) {
-					const t = await env.IMG.prepare('SELECT COUNT(*) as total FROM imginfo').first();
-					totalText = t.total;
-				}
-			} catch (e) { }
-			const isVideo = fileObj && fileObj.type.startsWith('video/');
-			const barkTitle = isVideo ? '澄曜图床　有新视频上传' : '澄曜图床　有新图片上传';
-			const barkBody = `上传成功 1张：${(fileObj && fileObj.name) || '图片'}　IP：${clientIp}　已托管 ${totalText}张图片　上传接口：TG_Channel`;
-			ctx.waitUntil(sendBark(env, { title: barkTitle, body: barkBody }));
-		} catch (e) { }
-
 		if (!env.IMG) {
 			data.env_img = "null"
 			return Response.json({
@@ -277,25 +261,5 @@ async function getRating(env, url) {
 
 	} catch (error) {
 		return -1
-	}
-}
-
-// Bark 推送通知（BARK_KEY 未配置时静默跳过）
-async function sendBark(env, { title, body }) {
-	if (!env.BARK_KEY) return;
-	try {
-		await fetch('https://api.day.app/push', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				device_key: env.BARK_KEY,
-				title: title,
-				body: body,
-				group: '澄曜图床',
-				icon: 'https://chengyaoimg.pages.dev/logo.png'
-			})
-		});
-	} catch (e) {
-		console.error('Bark notify failed:', e.message);
 	}
 }
