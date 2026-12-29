@@ -2,7 +2,7 @@
 import { useState, useRef, useCallback } from "react";
 import { signOut } from "next-auth/react"
 import Image from "next/image";
-import { faImages, faTrashAlt, faUpload, faSearchPlus } from '@fortawesome/free-solid-svg-icons';
+import { faImages, faTrashAlt, faUpload, faSearchPlus, faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
@@ -35,6 +35,7 @@ export default function Home() {
   const [isAuthapi, setisAuthapi] = useState(false); // 初始选择第一个选项
   const [Loginuser, setLoginuser] = useState(''); // 初始选择第一个选项
   const [boxType, setBoxtype] = useState("img");
+  const [showTopBtn, setShowTopBtn] = useState(false);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
@@ -55,9 +56,16 @@ export default function Home() {
     ip();
     getTotal();
     isAuth();
-
-
+    const handleScroll = () => {
+      setShowTopBtn(window.scrollY > 300);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const ip = async () => {
     try {
 
@@ -486,10 +494,10 @@ export default function Home() {
     <main className=" overflow-auto h-full flex w-full min-h-screen flex-col items-center justify-between">
       <header className="fixed top-0 h-[50px] left-0 w-full border-b bg-white flex z-50 justify-center items-center">
         <nav className="flex justify-between items-center w-full max-w-4xl px-4">
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="澄曜图床" className="h-7 w-7 object-contain" />
             <span>澄曜图床</span>
-          </div>
+          </Link>
         </nav>
         {renderButton()}
       </header>
@@ -717,6 +725,15 @@ export default function Home() {
       <div className="fixed inset-x-0 bottom-0 h-[50px] bg-slate-200  w-full  flex  z-50 justify-center items-center ">
         <Footer />
       </div>
+      {showTopBtn && (
+        <button
+          onClick={scrollToTop}
+          aria-label="返回顶部"
+          className="fixed bottom-16 right-4 z-40 w-11 h-11 bg-blue-500 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-600 transition-colors cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faArrowUp} style={{ width: '18px', height: '18px' }} />
+        </button>
+      )}
     </main>
   );
 }
