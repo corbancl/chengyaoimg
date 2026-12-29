@@ -42,10 +42,16 @@ export async function POST(request) {
 
 	let defaultType = { url: 'sendDocument', type: 'document' };
 
-	const { url: endpoint, type: fileTypevalue } = Object.keys(fileTypeMap)
-		.find(key => fileType.startsWith(key))
-		? fileTypeMap[Object.keys(fileTypeMap).find(key => fileType.startsWith(key))]
-		: defaultType;
+	// GIF 必须走 sendAnimation 才能保留动图；
+	// sendPhoto 只处理静态图片，GIF 会被 Telegram 服务端转换成 JPEG 静态图
+	const animatedTypes = {
+		'image/gif': { url: 'sendAnimation', type: 'animation' }
+	};
+
+	const { url: endpoint, type: fileTypevalue } = animatedTypes[fileType]
+		|| (Object.keys(fileTypeMap).find(key => fileType.startsWith(key))
+			? fileTypeMap[Object.keys(fileTypeMap).find(key => fileType.startsWith(key))]
+			: defaultType);
 
 
 	const up_url = `https://api.telegram.org/bot${env.TG_BOT_TOKEN}/${endpoint}`;
@@ -69,7 +75,8 @@ export async function POST(request) {
 		const data = {
 			"url": `${req_url.origin}/api/cfile/${fileData.file_id}`,
 			"code": 200,
-			"name": fileData.file_name
+			"name": fileData.file_name,
+			"mediaType": fileData.mime_type && fileData.mime_type.startsWith('video/') ? 'video' : 'image'
 		}
 		if (!env.IMG) {
 			data.env_img = "null"
@@ -165,7 +172,8 @@ const getFile = async (response) => {
 
 		const getFileDetails = (file) => ({
 			file_id: file.file_id,
-			file_name: file.file_name || file.file_unique_id
+			file_name: file.file_name || file.file_unique_id,
+			mime_type: file.mime_type || null
 		});
 
 		if (response.result.photo) {
@@ -181,6 +189,10 @@ const getFile = async (response) => {
 
 		if (response.result.document) {
 			return getFileDetails(response.result.document);
+		}
+
+		if (response.result.animation) {
+			return getFileDetails(response.result.animation);
 		}
 
 		return null;

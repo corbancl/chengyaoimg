@@ -195,6 +195,7 @@ export default function Home() {
             // console.log(result);
 
             file.url = result.url;
+            file.mediaType = result.mediaType || (file.type.startsWith('video/') ? 'video' : 'image');
 
             // 更新 uploadedImages 和 selectedFiles
             setUploadedImages((prevImages) => [...prevImages, file]);
@@ -338,18 +339,10 @@ export default function Home() {
 
   const renderFile = (data, index) => {
     const fileUrl = data.url;
-    if (data.type.startsWith('image/')) {
-      return (
-        <img
-          key={`image-${index}`}
-          src={data.url}
-          alt={`Uploaded ${index}`}
-          className="object-cover w-36 h-40 m-2"
-          onClick={() => handlerenderImageClick(fileUrl, "img")}
-        />
-      );
-
-    } else if (data.type.startsWith('video/')) {
+    // mediaType 由后端根据 Telegram 实际存储格式返回：
+    // video → 动图被 TG 转成 mp4，用 <video> 可播放；image → 用 <img>
+    const isVideo = data.mediaType === 'video' || data.type.startsWith('video/');
+    if (isVideo) {
       return (
         <video
           key={`video-${index}`}
@@ -360,6 +353,17 @@ export default function Home() {
         >
           Your browser does not support the video tag.
         </video>
+      );
+
+    } else if (data.type.startsWith('image/')) {
+      return (
+        <img
+          key={`image-${index}`}
+          src={data.url}
+          alt={`Uploaded ${index}`}
+          className="object-cover w-36 h-40 m-2"
+          onClick={() => handlerenderImageClick(fileUrl, "img")}
+        />
       );
 
     } else {
