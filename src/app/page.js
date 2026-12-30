@@ -173,6 +173,7 @@ export default function Home() {
     let successCount = 0;
     let imgSuccess = 0;
     let videoSuccess = 0;
+    let errorToastShown = false;
 
     try {
       for (const file of filesToUpload) {
@@ -219,29 +220,36 @@ export default function Home() {
               errorMsg = `上传 ${file.name} 图片时发生未知错误`;
             }
 
-            // 细化状态码处理
-            switch (response.status) {
-              case 400:
-                toast.error(`请求无效: ${errorMsg}`);
-                break;
-              case 403:
-                toast.error(`无权限访问资源: ${errorMsg}`);
-                break;
-              case 404:
-                toast.error(`资源未找到: ${errorMsg}`);
-                break;
-              case 500:
-                toast.error(`服务器错误: ${errorMsg}`);
-                break;
-              case 401:
-                toast.error(`未授权: ${errorMsg}`);
-                break;
-              default:
-                toast.error(`上传 ${file.name} 图片时出错: ${errorMsg}`);
+            // 更人性化：只提示第一次失败，避免同一批连续弹 N 次相同报错
+            if (!errorToastShown) {
+              errorToastShown = true;
+              // 细化状态码处理
+              switch (response.status) {
+                case 400:
+                  toast.error(errorMsg || '请求无效');
+                  break;
+                case 403:
+                  toast.error(errorMsg || '无权限访问资源');
+                  break;
+                case 404:
+                  toast.error(errorMsg || '资源未找到');
+                  break;
+                case 500:
+                  toast.error(errorMsg || '上传失败，请重试');
+                  break;
+                case 401:
+                  toast.error(errorMsg || '未授权');
+                  break;
+                default:
+                  toast.error(errorMsg || `上传 ${file.name} 图片时出错`);
+              }
             }
           }
         } catch (error) {
-          toast.error(`上传 ${file.name} 图片时出错`);
+          if (!errorToastShown) {
+            errorToastShown = true;
+            toast.error('网络异常，请检查网络后重试');
+          }
         }
       }
 

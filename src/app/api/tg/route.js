@@ -43,10 +43,25 @@ export async function POST(request) {
     })
 
     const resdata = await res.json()
+
+    // telegra.ph/upload 成功返回数组 [{src:...}]，失败返回 {error:...}
+    if (!Array.isArray(resdata) || !resdata[0] || !resdata[0].src) {
+      const errMsg = (resdata && resdata.error) || '上传失败';
+      return Response.json({
+        status: 500,
+        message: mapTelegraphError(errMsg),
+        success: false
+      }, {
+        status: 500,
+        headers: corsHeaders,
+      });
+    }
+    const src = resdata[0].src;
+
     let data = {
-      "url": `${customDomain}${resdata.src}`,
+      "url": `${customDomain}${src}`,
       "code": 200,
-      "name": resdata.src
+      "name": src
     }
 
     if (!env.IMG) {
@@ -60,9 +75,9 @@ export async function POST(request) {
       })
     } else {
       try {
-        const rating_index = await getRating(env, resdata.src)
+        const rating_index = await getRating(env, src)
         const nowTime = await get_nowTime()
-        await insertImageData(env.IMG, resdata.src, Referer, clientIp, rating_index, nowTime);
+        await insertImageData(env.IMG, src, Referer, clientIp, rating_index, nowTime);
         return Response.json({
           ...data,
           msg: "2",
@@ -77,7 +92,7 @@ export async function POST(request) {
 
       } catch (error) {
         console.log(error);
-        await insertImageData(env.IMG, resdata.src, Referer, clientIp, -1, nowTime);
+        await insertImageData(env.IMG, src, Referer, clientIp, -1, nowTime);
 
 
         return Response.json({
@@ -166,5 +181,23 @@ async function getRating(env, url) {
   } catch (error) {
     return -1
   }
+}
+
+// 将 Telegraph 上传错误映射为友好的中文提示
+function mapTelegraphError(err) {
+  const e = (err || '').toLowerCase();
+  if (e.includes('too big') || e.includes('size') || e.includes('exceed')) {
+    return '文件超出大小限制，请压缩后再上传';
+  }
+  if (e.includes('type') || e.includes('format')) {
+    return '文件格式不受支持，请更换后重试';
+  }
+  if (e.includes('rate') || e.includes('too many') || e.includes('limit')) {
+    return '上传太频繁，请稍等几秒再试';
+  }
+  if (e.includes('invalid')) {
+    return '上传参数无效，请重试';
+  }
+  return '上传失败，请稍后重试';
 }
 

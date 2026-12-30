@@ -72,6 +72,28 @@ export async function POST(request) {
 		let responseData = await res_img.json();
 		const fileData = await getFile(responseData);
 
+		// Telegram 返回失败或无法识别文件类型 → 友好中文提示（不再访问 null.file_id）
+		if (!fileData) {
+			return Response.json({
+				status: 500,
+				message: '未能识别文件类型，请更换后重试',
+				success: false
+			}, {
+				status: 500,
+				headers: corsHeaders,
+			});
+		}
+		if (fileData.error) {
+			return Response.json({
+				status: 500,
+				message: mapTgError(fileData.error_code, fileData.description),
+				success: false
+			}, {
+				status: 500,
+				headers: corsHeaders,
+			});
+		}
+
 		const data = {
 			"url": `${req_url.origin}/api/cfile/${fileData.file_id}`,
 			"code": 200,
@@ -168,7 +190,12 @@ async function getFile_path(env, file_id) {
 const getFile = async (response) => {
 	try {
 		if (!response.ok) {
-			return null;
+			// 透出 Telegram 真实错误，供前端映射为中文提示
+			return {
+				error: true,
+				error_code: response.error_code,
+				description: response.description || 'Telegram 返回错误'
+			};
 		}
 
 		const getFileDetails = (file) => ({
@@ -262,4 +289,23 @@ async function getRating(env, url) {
 	} catch (error) {
 		return -1
 	}
+}
+
+// 将 Telegram 错误映射为友好的中文提示
+function mapTgError(code, desc) {
+	const d = (desc || '').toLowerCase();
+	if (code === 429) return '上传太频繁，请稍等几秒再试';
+	if (code === 401) return '图床配置错误（Telegram Token 无效），请联系管理员';
+	if (code === 403) return '文件被 Telegram 拒绝，请更换文件后重试';
+	if (code === 400) {
+		if (d.includes('too big') || d.includes('too large') || d.includes('file is too')) {
+			return '文件超出大小限制，请压缩后再上传';
+		}
+		if (d.includes('not enough rights')) return '机器人无权限发送到频道，请检查频道配置';
+		if (d.includes('chat not found')) return '频道配置错误，请联系管理员';
+		if (d.includes('not a valid')) return '文件格式不受支持，请更换后重试';
+		return '文件不符合 Telegram 要求，请更换后重试';
+	}
+	if (code === 500 || code === 502 || code === 504) return 'Telegram 服务繁忙，请稍后重试';
+	return '上传失败，请稍后重试';
 }
