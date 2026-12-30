@@ -201,7 +201,8 @@ export default function Home() {
             file.mediaType = result.mediaType || (file.type.startsWith('video/') ? 'video' : 'image');
 
             // 更新 uploadedImages 和 selectedFiles
-            setUploadedImages((prevImages) => [...prevImages, file]);
+            // 新上传的排在最上面（所有 tab 同步生效）
+            setUploadedImages((prevImages) => [file, ...prevImages]);
             setSelectedFiles((prevFiles) => prevFiles.filter(f => f !== file));
             successCount++;
             if (file.mediaType === 'video' || file.type.startsWith('video/')) {
