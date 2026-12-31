@@ -35,6 +35,7 @@ export async function GET() {
 		data: {
 			configured: !!key,
 			key_masked: maskKey(key),
+			key: key, // 明文仅返回给已登录管理员，用于文档页一键复制
 			cors_origins: env.OPEN_API_CORS_ORIGINS || '*',
 			max_size: Number(env.OPEN_API_MAX_SIZE) || 10 * 1024 * 1024,
 			tables_ready: tablesReady,

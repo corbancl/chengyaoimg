@@ -122,12 +122,15 @@ function SectionTitle({ id, icon: Icon, children }) {
   );
 }
 
-function StatCard({ label, value, sub, tone = 'default' }) {
+function StatCard({ label, value, sub, tone = 'default', copyText }) {
   const valueTone = tone === 'ok' ? 'text-emerald-600' : tone === 'warn' ? 'text-amber-600' : tone === 'bad' ? 'text-red-600' : 'text-gray-900';
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="text-xs text-gray-400">{label}</div>
-      <div className={`mt-1.5 break-all text-base font-semibold sm:text-lg ${valueTone}`}>{value}</div>
+      <div className="mt-1.5 flex items-center gap-1">
+        <div className={`min-w-0 break-all text-base font-semibold sm:text-lg ${valueTone}`}>{value}</div>
+        {copyText && <CopyButton text={copyText} className="shrink-0 text-gray-400 hover:bg-gray-100 hover:text-gray-700" label={false} />}
+      </div>
       {sub && <div className="mt-1 text-xs text-gray-400">{sub}</div>}
     </div>
   );
@@ -280,7 +283,7 @@ await fetch('${origin}/api/open/file', {
 
       {/* 状态卡片 */}
       <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="API Key" value={cfg ? (cfg.key_masked || '未设置') : '…'} sub="请求头 X-API-Key" tone={configured ? 'default' : 'warn'} />
+        <StatCard label="API Key" value={cfg ? (cfg.key_masked || '未设置') : '…'} sub="请求头 X-API-Key" tone={configured ? 'default' : 'warn'} copyText={cfg?.key || ''} />
         <StatCard label="单文件上限" value={`${maxMb} MB`} sub="OPEN_API_MAX_SIZE" />
         <StatCard label="上传次数" value="不限" sub="仅写入日志统计" tone="ok" />
         <StatCard label="CORS 允许来源" value={cfg ? cfg.cors_origins : '…'} sub="OPEN_API_CORS_ORIGINS" />
