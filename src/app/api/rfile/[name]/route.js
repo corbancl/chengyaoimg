@@ -77,7 +77,7 @@ export async function GET(request, { params }) {
     if (object === null) {
       return Response.json({
         status: 404,
-        message: ` ${error.message}`,
+        message: '文件不存在',
         success: false
       }
         , {
