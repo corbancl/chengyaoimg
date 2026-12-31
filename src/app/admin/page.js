@@ -1,6 +1,7 @@
 'use client'
 import { signOut } from "next-auth/react"
 import Table from "@/components/Table"
+import OpenApiDocs from "./OpenApiDocs"
 import { useState, useEffect, useCallback } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import Link from 'next/link'
@@ -14,7 +15,7 @@ export default function Admin() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTotal, setSearchTotal] = useState(0); // 初始化为0，因为初始时还没有搜索结果
   const [inputPage, setInputPage] = useState(1);
-  const [view, setView] = useState('list'); // 'list' 或 'log'，默认为 'list'
+  const [view, setView] = useState('list'); // 'list' / 'log' / 'openapi'
   const [searchQuery, setSearchQuery] = useState('');
 
 
@@ -49,6 +50,7 @@ export default function Admin() {
 
 
   useEffect(() => {
+    if (view === 'openapi') return;
     getListdata(currentPage)
   }, [currentPage, view]);
 
@@ -92,6 +94,12 @@ export default function Admin() {
     setInputPage(1);
   };
 
+  const handleOpenApiToggle = () => {
+    setView(view === 'openapi' ? 'list' : 'openapi');
+    setCurrentPage(1);
+    setInputPage(1);
+  };
+
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -104,10 +112,14 @@ export default function Admin() {
     <>
       <div className="overflow-auto h-full flex w-full min-h-screen flex-col items-center justify-between">
         <header className="fixed top-0 h-[50px]  left-0 w-full border-b bg-white flex z-50 justify-center items-center">
-          <div className="flex justify-between items-center w-full max-w-4xl px-4">
-            <button className='text-white px-4 py-2  transition ease-in-out delay-150 bg-blue-500 hover:scale-110 hover:bg-indigo-500 duration-300  rounded '
+          <div className="flex justify-between items-center w-full max-w-4xl px-4 gap-2">
+            <button className='text-white px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap transition ease-in-out delay-150 bg-blue-500 hover:scale-110 hover:bg-indigo-500 duration-300  rounded '
               onClick={handleViewToggle}>
               切换到 {view === 'list' ? '日志页' : '数据页'}
+            </button>
+            <button className='text-white px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap transition ease-in-out delay-150 bg-blue-500 hover:scale-110 hover:bg-indigo-500 duration-300  rounded '
+              onClick={handleOpenApiToggle}>
+              {view === 'openapi' ? '返回数据页' : '开放 API 文档'}
             </button>
             <form onSubmit={handleSearch} className="hidden sm:flex items-center">
               <input
@@ -128,9 +140,10 @@ export default function Admin() {
 
         <main className="my-[60px] w-9/10  sm:w-9/10 md:w-9/10 lg:w-9/10 xl:w-3/5 2xl:w-full">
 
-          <Table data={listData} />
+          {view === 'openapi' ? <OpenApiDocs /> : <Table data={listData} />}
 
         </main>
+        {view !== 'openapi' && (
         <div className="fixed inset-x-0 bottom-0 h-[50px]  w-full  flex  z-50 justify-center items-center bg-white ">
           <div className="pagination mt-5 mb-5 flex justify-center items-center">
             <button className=' text-xs sm:text-sm transition ease-in-out delay-150 bg-blue-500  hover:scale-110 hover:bg-indigo-500 duration-300p-2 p-2 rounded mr-5' onClick={handlePrevPage} disabled={currentPage === 1}>
@@ -153,6 +166,7 @@ export default function Admin() {
             </div>
           </div>
         </div>
+        )}
         <ToastContainer />
       </div>
     </>
